@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { playHaptic } from '../controller/haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
@@ -18,9 +18,10 @@ interface ActionButtonProps {
   onPressIn: (name: string) => void;
   onPressOut: (name: string) => void;
   hapticsEnabled?: boolean;
+  hapticIntensity?: 'low' | 'medium' | 'high';
 }
 
-export function ActionButton({ config, onPressIn, onPressOut, hapticsEnabled = true }: ActionButtonProps) {
+export function ActionButton({ config, onPressIn, onPressOut, hapticsEnabled = true, hapticIntensity = 'medium' }: ActionButtonProps) {
   const scale = useSharedValue(1);
   const glowOpacity = useSharedValue(0);
 
@@ -35,9 +36,7 @@ export function ActionButton({ config, onPressIn, onPressOut, hapticsEnabled = t
   const handlePressIn = () => {
     scale.value = withSpring(0.82, { damping: 15, stiffness: 400 });
     glowOpacity.value = withSpring(1, { damping: 15, stiffness: 300 });
-    if (hapticsEnabled) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    }
+    playHaptic(config.name, hapticsEnabled, hapticIntensity);
     onPressIn(config.name);
   };
 
