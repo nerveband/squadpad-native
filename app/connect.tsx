@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ArrowLeft } from 'phosphor-react-native';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -16,11 +16,20 @@ import type { DiscoveredGame } from '../src/connection/discovery';
 
 export default function ConnectScreen() {
   const router = useRouter();
+  const searchParams = useLocalSearchParams<{ room?: string; name?: string }>();
   const [playerName, setPlayerName] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [connecting, setConnecting] = useState(false);
   const { games, scanning } = useDiscovery();
   const { history, addToHistory } = useConnectionHistory();
+
+  // Handle deep link: squadpad://join?room=apple+banana&name=Player1
+  useEffect(() => {
+    if (searchParams.room) {
+      if (searchParams.name) setPlayerName(searchParams.name);
+      handleJoinRoom(searchParams.room);
+    }
+  }, [searchParams.room]);
 
   const handleSelectGame = (game: DiscoveredGame) => {
     setConnecting(true);
